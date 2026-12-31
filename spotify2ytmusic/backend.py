@@ -461,18 +461,22 @@ def copy_playlist(
                 if len(pl.keys()) > 3 and pl["id"] == spotify_playlist_id:
                     pl_name = pl["name"]
 
-        ytmusic_playlist_id = _ytmusic_create_playlist(
-            yt,
-            title=pl_name,
-            description=pl_name,
-            privacy_status=privacy_status,
-        )
+        if dry_run:
+            # A dry run must not modify anything on YouTube Music.
+            print(f"DRY RUN: would create playlist '{pl_name}' (skipping creation)")
+        else:
+            ytmusic_playlist_id = _ytmusic_create_playlist(
+                yt,
+                title=pl_name,
+                description=pl_name,
+                privacy_status=privacy_status,
+            )
 
-        #  create_playlist returns a dict if there was an error
-        if isinstance(ytmusic_playlist_id, dict):
-            print(f"ERROR: Failed to create playlist: {ytmusic_playlist_id}")
-            sys.exit(1)
-        print(f"NOTE: Created playlist '{pl_name}' with ID: {ytmusic_playlist_id}")
+            #  create_playlist returns a dict if there was an error
+            if isinstance(ytmusic_playlist_id, dict):
+                print(f"ERROR: Failed to create playlist: {ytmusic_playlist_id}")
+                sys.exit(1)
+            print(f"NOTE: Created playlist '{pl_name}' with ID: {ytmusic_playlist_id}")
 
     copier(
         iter_spotify_playlist(
@@ -513,15 +517,24 @@ def copy_all_playlists(
         dst_pl_id = get_playlist_id_by_name(yt, pl_name)
         print(f"Looking up playlist '{pl_name}': id={dst_pl_id}")
         if dst_pl_id is None:
-            dst_pl_id = _ytmusic_create_playlist(
-                yt, title=pl_name, description=pl_name, privacy_status=privacy_status
-            )
+            if dry_run:
+                # A dry run must not modify anything on YouTube Music.
+                print(
+                    f"DRY RUN: would create playlist '{pl_name}' (skipping creation)"
+                )
+            else:
+                dst_pl_id = _ytmusic_create_playlist(
+                    yt,
+                    title=pl_name,
+                    description=pl_name,
+                    privacy_status=privacy_status,
+                )
 
-            #  create_playlist returns a dict if there was an error
-            if isinstance(dst_pl_id, dict):
-                print(f"ERROR: Failed to create playlist: {dst_pl_id}")
-                sys.exit(1)
-            print(f"NOTE: Created playlist '{pl_name}' with ID: {dst_pl_id}")
+                #  create_playlist returns a dict if there was an error
+                if isinstance(dst_pl_id, dict):
+                    print(f"ERROR: Failed to create playlist: {dst_pl_id}")
+                    sys.exit(1)
+                print(f"NOTE: Created playlist '{pl_name}' with ID: {dst_pl_id}")
 
         copier(
             iter_spotify_playlist(
