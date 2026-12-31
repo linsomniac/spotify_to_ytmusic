@@ -15149,6 +15149,21 @@
             ],
             "type": "playlist",
             "uri": "spotify:playlist:68QlHDwCiXfhodLpS72iOx"
+        },
+        {
+            "name": "Liked Songs",
+            "tracks": [
+                {
+                    "added_at": "2020-01-01T00:00:00Z",
+                    "track": {
+                        "name": "Liked Test Song",
+                        "id": "likedtrack000000000001",
+                        "duration_ms": 200000,
+                        "album": {"name": "Liked Album"},
+                        "artists": [{"name": "Liked Artist"}]
+                    }
+                }
+            ]
         }
     ]
 }
